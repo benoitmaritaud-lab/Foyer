@@ -24,10 +24,7 @@ Le plus simple : **Vercel** (ou Netlify / Cloudflare Pages, même principe).
 
 1. Mettez ce dossier dans un dépôt GitHub privé.
 2. Sur <https://vercel.com> → **Add New → Project** → importez le dépôt (Vercel détecte Vite tout seul).
-3. Dans **Environment Variables**, ajoutez :
-   - `VITE_SUPABASE_URL` = l'URL du projet
-   - `VITE_SUPABASE_PUBLISHABLE_KEY` = la clé publishable
-   - `VITE_VAPID_PUBLIC_KEY` = la clé publique de l'étape 4 (vous pouvez l'ajouter plus tard puis cliquer **Redeploy**)
+3. Rien à configurer : l'adresse Supabase et la clé publique sont déjà dans `.env.production`.
 4. **Deploy** → vous obtenez une adresse du type `https://notre-foyer.vercel.app`.
 
 En local : `npm install`, copiez `.env.example` en `.env`, puis `npm run dev`.
