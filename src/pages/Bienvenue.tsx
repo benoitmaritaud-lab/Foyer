@@ -24,7 +24,7 @@ export default function Bienvenue() {
         : await supabase.rpc('join_household', { p_code: code, p_display_name: displayName });
     setBusy(false);
     if (error) return setMsg(error.message);
-    history.replaceState(null, '', '/');
+    history.replaceState(null, '', location.pathname);
     await refreshHousehold();
   }
 

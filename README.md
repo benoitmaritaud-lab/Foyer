@@ -7,7 +7,7 @@ Une appli web qu'on ajoute à l'écran d'accueil de l'iPhone ou d'Android : elle
 - **Dépenses** : forfaits, énergie, assurances, abonnements, crédits… total mensuel/annuel, répartition, et **pistes d'économies** pour chaque dépense (fin d'engagement, regroupement d'opérateurs, loi Hamon, loi Lemoine, comparateur officiel de l'énergie, abonnements en doublon…). Bouton pour créer une tâche de rappel avant une fin d'engagement.
 - **Foyer** : membres, lien d'invitation, activation des notifications, déconnexion.
 
-Technique : React + Vite (site statique) et Supabase (comptes, base de données, temps réel, fonction d'envoi des rappels). Tout tient dans les offres gratuites.
+Technique : React + Vite (site statique publié par GitHub Pages) et Supabase (comptes, base de données, temps réel, fonction d'envoi des rappels). Tout tient dans les offres gratuites.
 
 ---
 
@@ -18,16 +18,17 @@ Technique : React + Vite (site statique) et Supabase (comptes, base de données,
 3. Conseillé : **Authentication → Sign In / Providers → Email** → désactivez *Confirm email*. Sinon, mettez l'adresse de votre site dans **Authentication → URL Configuration → Site URL** pour que le lien de confirmation y ramène.
 4. **Project Settings → API Keys** : notez l'**URL du projet** et la clé **publishable** (`sb_publishable_…`).
 
-## 2. Mettre le site en ligne (gratuit)
+## 2. Mettre le site en ligne (GitHub Pages, gratuit)
 
-Le plus simple : **Vercel** (ou Netlify / Cloudflare Pages, même principe).
+Le dépôt contient un workflow (`.github/workflows/deploy.yml`) qui publie le site à chaque modification de la branche `main`.
 
-1. Mettez ce dossier dans un dépôt GitHub privé.
-2. Sur <https://vercel.com> → **Add New → Project** → importez le dépôt (Vercel détecte Vite tout seul).
-3. Rien à configurer : l'adresse Supabase et la clé publique sont déjà dans `.env.production`.
-4. **Deploy** → vous obtenez une adresse du type `https://notre-foyer.vercel.app`.
+1. Sur GitHub, dans le dépôt : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
+2. Onglet **Actions** : attendez que « Publier sur GitHub Pages » soit vert (1 à 2 min).
+3. Le site est à l'adresse `https://<votre-compte>.github.io/notre-foyer/`.
 
-En local : `npm install`, copiez `.env.example` en `.env`, puis `npm run dev`.
+L'adresse Supabase et la clé publique sont déjà dans `.env.production` (aucun secret dans le dépôt).
+
+En local : `npm install` puis `npm run dev`.
 
 ## 3. Installer sur les téléphones
 
@@ -48,7 +49,7 @@ Les rappels sont envoyés par le serveur toutes les 15 minutes, même si l'appli
    - `VAPID_SUBJECT` : `mailto:` suivi de votre e-mail
    - `CRON_SECRET` : une longue chaîne au hasard de votre choix
 4. **Database → Extensions** : activez **pg_cron** et **pg_net**. Puis, dans le **SQL Editor**, exécutez [`supabase/cron.sql`](supabase/cron.sql) après y avoir remplacé `VOTRE-PROJET` et `VOTRE-SECRET`.
-5. Ajoutez `VITE_VAPID_PUBLIC_KEY` sur Vercel et redéployez.
+5. Mettez la clé publique dans `VITE_VAPID_PUBLIC_KEY` du fichier `.env.production` et poussez la modification : le site se republie tout seul.
 6. Dans l'appli, onglet **Foyer** → **Activer les notifications** → **Envoyer une notification de test**.
 
 Chacun reçoit les rappels des tâches qui lui sont affectées. Pour les tâches « nous deux », les deux sont prévenus. Le rappel arrive N jours avant l'échéance, à la même heure (à 15 minutes près). Si on modifie l'échéance, le délai ou la personne, le rappel est reprogrammé.

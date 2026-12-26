@@ -1,6 +1,9 @@
 // Service worker : fonctionnement hors ligne de l'interface + notifications de rappel.
 const CACHE = 'foyer-v1';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png'];
+// Chemins relatifs au dossier du site (fonctionne aussi dans un sous-dossier, ex. GitHub Pages).
+const BASE = self.registration.scope;
+const at = (p) => new URL(p, BASE).href;
+const SHELL = [at('./'), at('./index.html'), at('./manifest.webmanifest'), at('./icons/icon-192.png')];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -26,10 +29,10 @@ self.addEventListener('fetch', (event) => {
       fetch(req)
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('/index.html', copy));
+          caches.open(CACHE).then((c) => c.put(at('./index.html'), copy));
           return res;
         })
-        .catch(() => caches.match('/index.html')),
+        .catch(() => caches.match(at('./index.html'))),
     );
     return;
   }
@@ -60,17 +63,17 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || 'Notre foyer', {
       body: data.body || '',
-      icon: '/icons/icon-192.png',
-      badge: '/icons/icon-192.png',
+      icon: at('./icons/icon-192.png'),
+      badge: at('./icons/icon-192.png'),
       tag: data.tag,
-      data: { url: data.url || '/?onglet=taches' },
+      data: { url: at(data.url || '?onglet=taches') },
     }),
   );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const target = (event.notification.data && event.notification.data.url) || '/';
+  const target = (event.notification.data && event.notification.data.url) || BASE;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((wins) => {
       for (const w of wins) {

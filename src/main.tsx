@@ -5,7 +5,7 @@ import App from './App.tsx';
 import { SessionProvider } from './lib/session.tsx';
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  navigator.serviceWorker.register('/sw.js');
+  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
 }
 
 createRoot(document.getElementById('root')!).render(

@@ -8,7 +8,7 @@ export default function Foyer() {
   const [push, setPush] = useState<PushState | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const h = household!;
-  const inviteUrl = `${location.origin}/?code=${h.invite_code}`;
+  const inviteUrl = `${location.origin}${location.pathname}?code=${h.invite_code}`;
 
   useEffect(() => {
     pushState().then(setPush).catch(() => setPush('unsupported'));

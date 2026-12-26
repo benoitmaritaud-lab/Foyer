@@ -76,7 +76,7 @@ async function runReminders() {
         users = (m ?? []).map((x: { user_id: string }) => x.user_id);
       }
       const body = t.remind_days_before === 0 ? "C'est maintenant." : `Échéance : ${fmt(due)}`;
-      sent += await pushTo(users, { title: `⏰ ${t.title}`, body, tag: `task-${t.id}`, url: '/?onglet=taches' });
+      sent += await pushTo(users, { title: `⏰ ${t.title}`, body, tag: `task-${t.id}`, url: '?onglet=taches' });
     }
     await admin.from('tasks').update({ reminder_sent_at: new Date().toISOString() }).eq('id', t.id);
   }
@@ -98,7 +98,7 @@ Deno.serve(async (req) => {
       const sent = await pushTo([data.user.id], {
         title: '🔔 Test réussi',
         body: 'Les rappels du foyer arriveront ici.',
-        url: '/?onglet=foyer',
+        url: '?onglet=foyer',
       });
       return json({ sent });
     }

@@ -17,7 +17,7 @@ export default function Connexion() {
     const { data, error } =
       mode === 'login'
         ? await supabase.auth.signInWithPassword(creds)
-        : await supabase.auth.signUp({ ...creds, options: { emailRedirectTo: window.location.origin } });
+        : await supabase.auth.signUp({ ...creds, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
     setBusy(false);
     if (error) setMsg(traduire(error.message));
     else if (mode === 'signup' && !data.session) {
