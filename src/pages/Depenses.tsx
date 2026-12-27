@@ -7,7 +7,7 @@ import { supabase } from '../lib/supabase';
 import ExpenseEditor from './ExpenseEditor';
 
 export default function Depenses() {
-  const { household, memberName } = useSession();
+  const { household, members, userId, memberName } = useSession();
   const hid = household!.id;
   const cacheKey = `foyer:depenses:${hid}`;
   const [items, setItems] = useState<Expense[]>(() => readCache(cacheKey, []));
@@ -27,6 +27,14 @@ export default function Depenses() {
   useLiveRefetch('expenses', hid, load);
 
   const totalMonth = items.reduce((s, e) => s + monthly(e), 0);
+  const payers = [
+    { key: 'commun', label: '🏦 Compte commun', total: items.filter((e) => !e.paid_by).reduce((s, e) => s + monthly(e), 0) },
+    ...members.map((m) => ({
+      key: m.user_id,
+      label: `👤 ${m.user_id === userId ? `${m.display_name} (moi)` : m.display_name}`,
+      total: items.filter((e) => e.paid_by === m.user_id).reduce((s, e) => s + monthly(e), 0),
+    })),
+  ];
   const byCat = useMemo(
     () =>
       EXPENSE_CATEGORIES.map((c) => {
@@ -51,6 +59,17 @@ export default function Depenses() {
           <div className="mid">{euros(totalMonth * 12)}</div>
           <div className="muted">par an</div>
         </div>
+      </div>
+      <div className="card payers">
+        {payers.map((p) => (
+          <div key={p.key} className="payer-row">
+            <span>{p.label}</span>
+            <span className="payer-amount">
+              {euros(p.total)}
+              <span className="muted"> /mois</span>
+            </span>
+          </div>
+        ))}
       </div>
       {byCat.length ? (
         <div className="bars">
