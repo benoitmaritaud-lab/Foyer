@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from 'react';
 import { Chips, Field } from '../components/ui';
+import { deleteContractFiles } from '../lib/contracts';
 import { EXPENSE_CATEGORIES, FREQUENCIES, euros, monthly, tipsFor, type Expense, type ExpenseCategory, type Frequency } from '../lib/expenses';
 import { useSession } from '../lib/session';
 import { supabase } from '../lib/supabase';
+import ContractFiles from './ContractFiles';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
 export default function ExpenseEditor({
-  expense,
+  expense: initial,
   all,
   onClose,
 }: {
@@ -16,6 +18,9 @@ export default function ExpenseEditor({
   onClose: (changed: boolean) => void;
 }) {
   const { household, userId, members } = useSession();
+  // Joindre un contrat à une nouvelle dépense l'enregistre : elle devient alors une dépense existante.
+  const [expense, setExpense] = useState(initial);
+  const [changed, setChanged] = useState(false);
   const [name, setName] = useState(expense?.name ?? '');
   const [provider, setProvider] = useState(expense?.provider ?? '');
   const [category, setCategory] = useState<ExpenseCategory>(expense?.category ?? 'telecom');
@@ -44,10 +49,10 @@ export default function ExpenseEditor({
   };
   const tips = name.trim() ? tipsFor(draft, all) : [];
 
-  async function persist(extra: Partial<Expense> = {}) {
+  async function persist(extra: Partial<Expense> = {}): Promise<Expense | null> {
     if (!Number.isFinite(value) || value < 0) {
       setMsg('Montant invalide.');
-      return false;
+      return null;
     }
     setBusy(true);
     const payload = {
@@ -62,15 +67,24 @@ export default function ExpenseEditor({
       notes: notes.trim() || null,
       ...extra,
     };
-    const { error } = expense
-      ? await supabase.from('expenses').update(payload).eq('id', expense.id)
-      : await supabase.from('expenses').insert(payload);
+    const { data, error } = expense
+      ? await supabase.from('expenses').update(payload).eq('id', expense.id).select().single()
+      : await supabase.from('expenses').insert(payload).select().single();
     setBusy(false);
     if (error) {
       setMsg(/fetch/i.test(error.message) ? 'Pas de connexion internet.' : error.message);
-      return false;
+      return null;
     }
-    return true;
+    return data as Expense;
+  }
+
+  async function ensureExpense() {
+    if (expense) return expense.id;
+    const created = await persist();
+    if (!created) return null;
+    setExpense(created);
+    setChanged(true);
+    return created.id;
   }
 
   async function save(e: FormEvent) {
@@ -99,16 +113,23 @@ export default function ExpenseEditor({
 
   async function remove() {
     if (!expense || !confirm(`Supprimer « ${expense.name} » ?`)) return;
+    setBusy(true);
+    const fileError = await deleteContractFiles(expense.id);
+    if (fileError) {
+      setBusy(false);
+      setMsg(`Suppression impossible : ${fileError}`);
+      return;
+    }
     await supabase.from('expenses').delete().eq('id', expense.id);
     onClose(true);
   }
 
   return (
-    <div className="sheet-backdrop" onClick={() => onClose(false)}>
+    <div className="sheet-backdrop" onClick={() => onClose(changed)}>
       <form className="sheet" onClick={(e) => e.stopPropagation()} onSubmit={save}>
         <div className="sheet-head">
-          <button type="button" className="link" onClick={() => onClose(false)}>
-            Annuler
+          <button type="button" className="link" onClick={() => onClose(changed)}>
+            {changed ? 'Fermer' : 'Annuler'}
           </button>
           <strong>{expense ? 'Dépense' : 'Nouvelle dépense'}</strong>
           <button className="link bold" disabled={busy || !name.trim() || !amount}>
@@ -162,6 +183,14 @@ export default function ExpenseEditor({
             <textarea className="input" rows={2} placeholder="Options, n° client…" value={notes} onChange={(e) => setNotes(e.target.value)} />
           </Field>
 
+          <ContractFiles
+            householdId={household!.id}
+            expenseId={expense?.id ?? null}
+            canAttach={!busy && !!name.trim() && !!amount.trim()}
+            ensureExpense={ensureExpense}
+            onChanged={() => setChanged(true)}
+          />
+
           {tips.length ? (
             <div className="tips">
               <div className="label">💡 Pistes d'économies</div>
@@ -196,7 +225,7 @@ export default function ExpenseEditor({
           ) : null}
           {msg ? <p className="notice">{msg}</p> : null}
           {expense ? (
-            <button type="button" className="btn danger" onClick={remove}>
+            <button type="button" className="btn danger" onClick={remove} disabled={busy}>
               Supprimer la dépense
             </button>
           ) : null}

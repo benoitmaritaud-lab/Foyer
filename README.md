@@ -5,6 +5,7 @@ Une appli web qu'on ajoute à l'écran d'accueil de l'iPhone ou d'Android : elle
 - **Courses** : ajout au fil de l'eau, on coche/décoche en magasin (fonctionne même sans réseau, tout se synchronise au retour du réseau), « Vider » à la fin.
 - **Tâches** : administratif, maison, santé… affectées à l'un, à l'autre ou aux deux, avec échéance et rappel par notification (le jour même → 1 mois avant).
 - **Dépenses** : forfaits, énergie, assurances, abonnements, crédits… total mensuel/annuel, répartition, et **pistes d'économies** pour chaque dépense (fin d'engagement, regroupement d'opérateurs, loi Hamon, loi Lemoine, comparateur officiel de l'énergie, abonnements en doublon…). Bouton pour créer une tâche de rappel avant une fin d'engagement.
+- **Contrats** : PDF ou photos joints à chaque dépense, dans un espace privé visible seulement par le foyer.
 - **Foyer** : membres, lien d'invitation, activation des notifications, déconnexion.
 
 Technique : React + Vite (site statique publié par GitHub Pages) et Supabase (comptes, base de données, temps réel, fonction d'envoi des rappels). Tout tient dans les offres gratuites.
@@ -14,7 +15,7 @@ Technique : React + Vite (site statique publié par GitHub Pages) et Supabase (c
 ## 1. Base de données Supabase (10 min)
 
 1. Créez un compte sur <https://supabase.com> → **New project** (région Paris).
-2. **SQL Editor** → **New query** → collez tout [`supabase/schema.sql`](supabase/schema.sql) → **Run**. (Le script peut être relancé sans risque.)
+2. **SQL Editor** → **New query** → collez tout [`supabase/schema.sql`](supabase/schema.sql) → **Run**. (Le script peut être relancé sans risque.) Base déjà installée avant l'ajout des contrats : exécutez seulement [`supabase/contrats.sql`](supabase/contrats.sql).
 3. Conseillé : **Authentication → Sign In / Providers → Email** → désactivez *Confirm email*. Sinon, mettez l'adresse de votre site dans **Authentication → URL Configuration → Site URL** pour que le lien de confirmation y ramène.
 4. **Project Settings → API Keys** : notez l'**URL du projet** et la clé **publishable** (`sb_publishable_…`).
 
@@ -62,6 +63,7 @@ Chacun reçoit les rappels des tâches qui lui sont affectées. Pour les tâches
 
 ```
 supabase/schema.sql                       tables, sécurité par foyer, invitation, dépenses, notifications
+supabase/contrats.sql                     contrats joints aux dépenses (mise à jour d'une base existante)
 supabase/functions/send-reminders/        envoi des rappels (+ notification de test)
 supabase/cron.sql                         planification toutes les 15 min
 public/manifest.webmanifest, public/sw.js installation sur l'écran d'accueil, hors-ligne, notifications
@@ -69,5 +71,6 @@ src/App.tsx                               connexion → foyer → onglets
 src/pages/                                Courses, Tâches (+ éditeur), Dépenses (+ éditeur), Foyer
 src/lib/shopping.ts                       liste de courses hors ligne (boîte d'envoi)
 src/lib/expenses.ts                       calculs et règles des pistes d'économies
+src/lib/contracts.ts                      envoi, lecture et suppression des contrats
 src/lib/push.ts                           abonnement aux notifications
 ```
