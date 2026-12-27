@@ -179,3 +179,10 @@ create trigger tasks_reset_reminder before update on public.tasks
 do $$ begin
   begin alter publication supabase_realtime add table public.expenses; exception when duplicate_object then null; end;
 end $$;
+
+-- Accès de l'appli aux tables (les nouveaux projets Supabase ne le donnent plus automatiquement ;
+-- la sécurité reste assurée par les règles RLS ci-dessus).
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.households, public.household_members, public.shopping_items,
+  public.tasks, public.expenses, public.push_subscriptions to authenticated;
+grant execute on function public.is_member(uuid) to authenticated;
