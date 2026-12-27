@@ -124,3 +124,10 @@ textarea.input { resize: vertical; }
 .payers { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; }
 .payer-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; }
 .payer-amount { font-weight: 700; }
+
+.contract { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px 10px 14px; font-size: 15px; }
+.contract a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; }
+.file-btn { position: relative; text-align: center; cursor: pointer; }
+.file-btn input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.file-btn.disabled { opacity: 0.5; }
+.file-btn:focus-within { outline: 2px solid var(--primary); }

@@ -11,6 +11,7 @@ export default function Depenses() {
   const hid = household!.id;
   const cacheKey = `foyer:depenses:${hid}`;
   const [items, setItems] = useState<Expense[]>(() => readCache(cacheKey, []));
+  const [withContract, setWithContract] = useState<Set<string>>(() => new Set());
   const [editing, setEditing] = useState<Expense | 'new' | null>(null);
 
   const load = useCallback(async () => {
@@ -19,6 +20,8 @@ export default function Depenses() {
       setItems(data as Expense[]);
       writeCache(cacheKey, data);
     }
+    const { data: contracts } = await supabase.from('contracts').select('expense_id').eq('household_id', hid);
+    if (contracts) setWithContract(new Set(contracts.map((c) => c.expense_id as string)));
   }, [hid, cacheKey]);
 
   useEffect(() => {
@@ -109,7 +112,7 @@ export default function Depenses() {
               <div key={e.id} className="row" onClick={() => setEditing(e)}>
                 <div className="grow">
                   <div className="name">
-                    {e.name} {hasAction ? '💡' : ''}
+                    {e.name} {hasAction ? '💡' : ''} {withContract.has(e.id) ? '📎' : ''}
                   </div>
                   <div className="meta">
                     {[e.provider, e.paid_by ? `payé par ${memberName(e.paid_by)}` : 'compte commun'].filter(Boolean).join(' · ')}
