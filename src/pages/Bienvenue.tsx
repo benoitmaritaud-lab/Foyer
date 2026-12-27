@@ -22,10 +22,11 @@ export default function Bienvenue() {
       mode === 'create'
         ? await supabase.rpc('create_household', { p_name: houseName, p_display_name: displayName })
         : await supabase.rpc('join_household', { p_code: code, p_display_name: displayName });
-    setBusy(false);
-    if (error) return setMsg(error.message);
     history.replaceState(null, '', location.pathname);
+    // Même en cas d'erreur (ex. double appui), on recharge : si le foyer existe déjà, on y entre.
     await refreshHousehold();
+    setBusy(false);
+    if (error && !/household_members_user_id_key/.test(error.message)) setMsg(error.message);
   }
 
   return (
