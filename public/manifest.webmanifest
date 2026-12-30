@@ -16,6 +16,7 @@
   ],
   "shortcuts": [
     { "name": "Courses", "url": "./?onglet=courses" },
-    { "name": "Tâches", "url": "./?onglet=taches" }
+    { "name": "Tâches", "url": "./?onglet=taches" },
+    { "name": "Valise", "url": "./?onglet=valise" }
   ]
 }

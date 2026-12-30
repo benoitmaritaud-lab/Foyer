@@ -47,7 +47,7 @@ export default function Foyer() {
 
   return (
     <div className="page">
-      <h1 className="h1">{h.name}</h1>
+      <h1 className="h1 beside-btn">{h.name}</h1>
 
       <div className="card stack">
         <div className="label">Membres</div>
