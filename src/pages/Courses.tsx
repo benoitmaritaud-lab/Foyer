@@ -8,13 +8,10 @@ export default function Courses() {
       title="Courses"
       placeholder="Ajouter un article…"
       todoLabel="À acheter"
-      doneLabel="Dans le caddie"
+      doneLabel="Articles habituels"
       empty="La liste est vide. Ajoutez un article dès que vous y pensez 🛒"
-      doneAction={{
-        kind: 'clear',
-        label: 'Vider',
-        confirm: 'Courses terminées ? Les articles cochés seront retirés de la liste.',
-      }}
+      allDone="Tout est acheté 🛒 Touchez un article habituel pour le remettre dans la liste."
+      reusable
     />
   );
 }

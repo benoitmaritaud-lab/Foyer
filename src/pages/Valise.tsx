@@ -11,8 +11,7 @@ export default function Valise() {
       doneLabel="Dans la valise"
       empty="La liste est vide. Ajoutez ce qu'il ne faut pas oublier avant de partir 🧳"
       allDone="Tout est dans la valise, bon voyage 🧳"
-      doneAction={{
-        kind: 'uncheck',
+      uncheckAll={{
         label: 'Tout décocher',
         confirm: 'Préparer un nouveau départ ? Toutes les affaires seront décochées et resteront dans la liste.',
       }}

@@ -9,8 +9,9 @@ import type { ChecklistItem } from './types';
  */
 export type Op =
   | { kind: 'insert'; item: ChecklistItem }
-  | { kind: 'update'; id: string; checked: boolean; checked_at: string | null }
+  | { kind: 'update'; id: string; checked: boolean; checked_at: string | null; quantity?: string }
   | { kind: 'delete'; id: string }
+  // N'est plus émise, mais peut encore attendre dans la boîte d'envoi d'un téléphone resté hors ligne.
   | { kind: 'clear'; household_id: string; ids: string[] }
   | { kind: 'uncheck'; ids: string[] };
 
@@ -22,7 +23,9 @@ export function applyOp(items: ChecklistItem[], op: Op): ChecklistItem[] {
     case 'insert':
       return items.some((i) => i.id === op.item.id) ? items : [...items, op.item];
     case 'update':
-      return items.map((i) => (i.id === op.id ? { ...i, checked: op.checked, checked_at: op.checked_at } : i));
+      return items.map((i) =>
+        i.id === op.id ? { ...i, checked: op.checked, checked_at: op.checked_at, quantity: op.quantity ?? i.quantity } : i,
+      );
     case 'delete':
       return items.filter((i) => i.id !== op.id);
     case 'clear':
@@ -49,7 +52,10 @@ function createStore(table: string, itemsPrefix: string, outboxPrefix: string) {
           .upsert({ id, household_id, name, quantity, checked, checked_at, created_at }, { onConflict: 'id', ignoreDuplicates: true });
       }
       case 'update':
-        return supabase.from(table).update({ checked: op.checked, checked_at: op.checked_at }).eq('id', op.id);
+        return supabase
+          .from(table)
+          .update({ checked: op.checked, checked_at: op.checked_at, ...(op.quantity ? { quantity: op.quantity } : {}) })
+          .eq('id', op.id);
       case 'delete':
         return supabase.from(table).delete().eq('id', op.id);
       case 'clear':
