@@ -15,12 +15,14 @@ type Props = {
   empty: string;
   /** Affiché quand la liste contient des éléments et qu'ils sont tous cochés. */
   allDone?: string;
-  /** Bouton en face des éléments cochés : les retirer de la liste ou les décocher. */
-  doneAction: { kind: 'clear' | 'uncheck'; label: string; confirm: string };
+  /** Bouton en face des éléments cochés, pour tous les décocher d'un coup. */
+  uncheckAll?: { label: string; confirm: string };
+  /** Les éléments cochés forment une réserve : ordre alphabétique, un appui les remet dans la liste, ✕ les supprime. */
+  reusable?: boolean;
 };
 
 /** Liste partagée à cocher, commune aux onglets Courses et Valise. */
-export default function Checklist({ store, title, placeholder, todoLabel, doneLabel, empty, allDone, doneAction }: Props) {
+export default function Checklist({ store, title, placeholder, todoLabel, doneLabel, empty, allDone, uncheckAll, reusable }: Props) {
   const { cachedItems, enqueue, flush, pendingOps, saveItems } = store;
   const { household, userId, memberName } = useSession();
   const hid = household!.id;
@@ -70,7 +72,8 @@ export default function Checklist({ store, title, placeholder, todoLabel, doneLa
     inputRef.current?.focus();
     const existing = items.find((i) => i.name.toLowerCase() === n.toLowerCase());
     if (existing) {
-      if (existing.checked) act({ kind: 'update', id: existing.id, checked: false, checked_at: null });
+      // Sans quantité saisie, on garde celle de la dernière fois.
+      if (existing.checked) act({ kind: 'update', id: existing.id, checked: false, checked_at: null, ...(q ? { quantity: q } : {}) });
       return;
     }
     act({
@@ -94,9 +97,26 @@ export default function Checklist({ store, title, placeholder, todoLabel, doneLa
   const { todo, done } = useMemo(
     () => ({
       todo: items.filter((i) => !i.checked),
-      done: items.filter((i) => i.checked).sort((a, b) => (b.checked_at ?? '').localeCompare(a.checked_at ?? '')),
+      done: items
+        .filter((i) => i.checked)
+        .sort((a, b) =>
+          reusable ? a.name.localeCompare(b.name, 'fr') : (b.checked_at ?? '').localeCompare(a.checked_at ?? ''),
+        ),
     }),
-    [items],
+    [items, reusable],
+  );
+
+  const deleteButton = (i: ChecklistItem) => (
+    <button
+      className="icon-btn"
+      aria-label={`Supprimer ${i.name}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        act({ kind: 'delete', id: i.id });
+      }}
+    >
+      ✕
+    </button>
   );
 
   return (
@@ -134,16 +154,7 @@ export default function Checklist({ store, title, placeholder, todoLabel, doneLa
             </div>
             {i.created_by && i.created_by !== userId ? <div className="meta">ajouté par {memberName(i.created_by)}</div> : null}
           </div>
-          <button
-            className="icon-btn"
-            aria-label="Supprimer"
-            onClick={(e) => {
-              e.stopPropagation();
-              act({ kind: 'delete', id: i.id });
-            }}
-          >
-            ✕
-          </button>
+          {deleteButton(i)}
         </div>
       ))}
 
@@ -151,27 +162,23 @@ export default function Checklist({ store, title, placeholder, todoLabel, doneLa
         <>
           <div className="section-head">
             <span>{doneLabel} ({done.length})</span>
-            <button
-              className="link"
-              onClick={() =>
-                confirm(doneAction.confirm) &&
-                act(
-                  doneAction.kind === 'clear'
-                    ? { kind: 'clear', household_id: hid, ids: done.map((d) => d.id) }
-                    : { kind: 'uncheck', ids: done.map((d) => d.id) },
-                )
-              }
-            >
-              {doneAction.label}
-            </button>
+            {uncheckAll ? (
+              <button
+                className="link"
+                onClick={() => confirm(uncheckAll.confirm) && act({ kind: 'uncheck', ids: done.map((d) => d.id) })}
+              >
+                {uncheckAll.label}
+              </button>
+            ) : null}
           </div>
           {done.map((i) => (
-            <div key={i.id} className="row done" onClick={() => toggle(i)}>
-              <Check checked />
+            <div key={i.id} className={`row ${reusable ? 'reusable' : 'done'}`} onClick={() => toggle(i)}>
+              {reusable ? <span className="readd" role="button" aria-label={`Remettre ${i.name} dans la liste`}>+</span> : <Check checked />}
               <div className="grow name">
                 {i.name}
                 {i.quantity ? <span className="qty-label"> × {i.quantity}</span> : null}
               </div>
+              {reusable ? deleteButton(i) : null}
             </div>
           ))}
         </>
