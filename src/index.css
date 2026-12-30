@@ -22,10 +22,12 @@ button { font: inherit; cursor: pointer; color: inherit; }
 input, textarea { font: inherit; font-size: 16px; } /* 16px : évite le zoom auto d'iPhone */
 a { color: var(--primary); }
 
-.app { min-height: 100dvh; }
+.app { position: relative; min-height: 100dvh; }
 .content { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 90px); }
 .page { max-width: 640px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 8px) 16px 0; }
 .h1 { font-size: 32px; font-weight: 800; margin: 8px 0 14px; }
+.beside-btn { padding-right: 56px; overflow-wrap: anywhere; }
+.settings-btn { position: absolute; top: calc(env(safe-area-inset-top) + 13px); right: max(16px, calc(50% - 304px)); z-index: 4; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 50%; background: var(--card); font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center; }
 .title { font-size: 30px; font-weight: 800; margin: 6px 0; text-align: center; }
 .muted { color: var(--muted); font-size: 14px; line-height: 1.45; margin: 0; }
 .center { text-align: center; }

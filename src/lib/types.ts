@@ -2,7 +2,8 @@ export type Household = { id: string; name: string; invite_code: string };
 
 export type Member = { household_id: string; user_id: string; display_name: string };
 
-export type ShoppingItem = {
+/** Élément à cocher : article de courses ou affaire à mettre dans la valise. */
+export type ChecklistItem = {
   id: string;
   household_id: string;
   name: string;

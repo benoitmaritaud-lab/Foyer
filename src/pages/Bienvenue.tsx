@@ -33,7 +33,7 @@ export default function Bienvenue() {
     <div className="center-page">
       <h1 className="title">Bienvenue 👋</h1>
       <p className="muted">
-        L'un de vous crée le foyer, l'autre le rejoint avec le code d'invitation affiché dans l'onglet « Foyer ».
+        L'un de vous crée le foyer, l'autre le rejoint avec le code d'invitation affiché dans l'écran Foyer (bouton ⚙️ en haut).
       </p>
       <Chips
         options={[
