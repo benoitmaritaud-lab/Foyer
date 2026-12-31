@@ -2,7 +2,7 @@
 
 Une appli web qu'on ajoute à l'écran d'accueil de l'iPhone ou d'Android : elle s'ouvre en plein écran comme une vraie appli, sans App Store, sans frais Apple, et chaque mise à jour arrive toute seule.
 
-- **Courses** : ajout au fil de l'eau, on coche/décoche en magasin (fonctionne même sans réseau, tout se synchronise au retour du réseau). Les articles achetés rejoignent les « Articles habituels », par ordre alphabétique : un appui les remet dans la liste suivante, ✕ les supprime un par un.
+- **Courses** : ajout au fil de l'eau, on coche/décoche en magasin (fonctionne même sans réseau, tout se synchronise au retour du réseau). Les articles achetés rejoignent les « Articles habituels », par ordre alphabétique : un appui les remet dans la liste suivante, ↓ les descend dans « Moins habituels », où ✕ les supprime un par un.
 - **Valise** : ce qu'il faut emporter en week-end ou en vacances, sur le même principe que les courses. « Tout décocher » garde la liste pour le départ suivant.
 - **Tâches** : administratif, maison, santé… affectées à l'un, à l'autre ou aux deux, avec échéance et rappel par notification (le jour même → 1 mois avant).
 - **Dépenses** : forfaits, énergie, assurances, abonnements, crédits… total mensuel/annuel, répartition, et **pistes d'économies** pour chaque dépense (fin d'engagement, regroupement d'opérateurs, loi Hamon, loi Lemoine, comparateur officiel de l'énergie, abonnements en doublon…). Bouton pour créer une tâche de rappel avant une fin d'engagement.
@@ -20,6 +20,7 @@ Technique : React + Vite (site statique publié par GitHub Pages) et Supabase (c
 4. **Project Settings → API Keys** : notez l'**URL du projet** et la clé **publishable** (`sb_publishable_…`).
 
 Base installée avant l'ajout de la valise : exécutez seulement [`supabase/valise.sql`](supabase/valise.sql).
+Base installée avant les articles « Moins habituels » : exécutez seulement [`supabase/courses.sql`](supabase/courses.sql).
 
 ## 2. Mettre le site en ligne (GitHub Pages, gratuit)
 
