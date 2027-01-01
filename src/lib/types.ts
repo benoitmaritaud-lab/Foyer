@@ -12,6 +12,8 @@ export type ChecklistItem = {
   created_by: string | null;
   created_at: string;
   checked_at: string | null;
+  /** Courses seulement : article rangé dans « Moins habituels ». */
+  occasional?: boolean;
 };
 
 export type TaskCategory = 'admin' | 'maison' | 'sante' | 'autre';

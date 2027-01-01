@@ -11,7 +11,7 @@ export default function Courses() {
       doneLabel="Articles habituels"
       empty="La liste est vide. Ajoutez un article dès que vous y pensez 🛒"
       allDone="Tout est acheté 🛒 Touchez un article habituel pour le remettre dans la liste."
-      reusable
+      occasionalLabel="Moins habituels"
     />
   );
 }

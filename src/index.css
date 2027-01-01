@@ -80,6 +80,7 @@ textarea.input { resize: vertical; }
 .meta-row .meta { margin: 0; }
 .badge { font-size: 12px; color: var(--primary); background: var(--primary-soft); padding: 2px 8px; border-radius: 999px; }
 .icon-btn { background: none; border: 0; color: #b6bcc6; font-size: 16px; padding: 4px 6px; }
+.icon-btn.move { color: var(--primary); font-size: 20px; line-height: 1; padding: 4px 10px; }
 .empty { color: var(--muted); text-align: center; padding: 28px 8px; margin: 0; }
 .amount { text-align: right; font-weight: 600; white-space: nowrap; }
 

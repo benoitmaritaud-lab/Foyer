@@ -17,12 +17,15 @@ type Props = {
   allDone?: string;
   /** Bouton en face des éléments cochés, pour tous les décocher d'un coup. */
   uncheckAll?: { label: string; confirm: string };
-  /** Les éléments cochés forment une réserve : ordre alphabétique, un appui les remet dans la liste, ✕ les supprime. */
-  reusable?: boolean;
+  /**
+   * Les éléments cochés forment une réserve en deux catégories, par ordre alphabétique : un appui les remet dans la liste.
+   * ↓ descend un élément dans la seconde catégorie (titre donné ici), où ↑ le remonte et ✕ le supprime.
+   */
+  occasionalLabel?: string;
 };
 
 /** Liste partagée à cocher, commune aux onglets Courses et Valise. */
-export default function Checklist({ store, title, placeholder, todoLabel, doneLabel, empty, allDone, uncheckAll, reusable }: Props) {
+export default function Checklist({ store, title, placeholder, todoLabel, doneLabel, empty, allDone, uncheckAll, occasionalLabel }: Props) {
   const { cachedItems, enqueue, flush, pendingOps, saveItems } = store;
   const { household, userId, memberName } = useSession();
   const hid = household!.id;
@@ -94,6 +97,7 @@ export default function Checklist({ store, title, placeholder, todoLabel, doneLa
   const toggle = (i: ChecklistItem) =>
     act({ kind: 'update', id: i.id, checked: !i.checked, checked_at: i.checked ? null : new Date().toISOString() });
 
+  const reusable = !!occasionalLabel;
   const { todo, done } = useMemo(
     () => ({
       todo: items.filter((i) => !i.checked),
@@ -118,6 +122,39 @@ export default function Checklist({ store, title, placeholder, todoLabel, doneLa
       ✕
     </button>
   );
+
+  const moveButton = (i: ChecklistItem) => (
+    <button
+      className="icon-btn move"
+      aria-label={i.occasional ? `Remonter ${i.name} dans ${doneLabel}` : `Descendre ${i.name} dans ${occasionalLabel}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        act({ kind: 'move', id: i.id, occasional: !i.occasional });
+      }}
+    >
+      {i.occasional ? '↑' : '↓'}
+    </button>
+  );
+
+  const reserve = (label: string, list: ChecklistItem[]) =>
+    list.length > 0 ? (
+      <>
+        <div className="section-head">
+          <span>{label} ({list.length})</span>
+        </div>
+        {list.map((i) => (
+          <div key={i.id} className="row" onClick={() => toggle(i)}>
+            <span className="readd" role="button" aria-label={`Remettre ${i.name} dans la liste`}>+</span>
+            <div className="grow name">
+              {i.name}
+              {i.quantity ? <span className="qty-label"> × {i.quantity}</span> : null}
+            </div>
+            {moveButton(i)}
+            {i.occasional ? deleteButton(i) : null}
+          </div>
+        ))}
+      </>
+    ) : null;
 
   return (
     <div className="page">
@@ -158,7 +195,12 @@ export default function Checklist({ store, title, placeholder, todoLabel, doneLa
         </div>
       ))}
 
-      {done.length > 0 ? (
+      {occasionalLabel ? (
+        <>
+          {reserve(doneLabel, done.filter((i) => !i.occasional))}
+          {reserve(occasionalLabel, done.filter((i) => i.occasional))}
+        </>
+      ) : done.length > 0 ? (
         <>
           <div className="section-head">
             <span>{doneLabel} ({done.length})</span>
@@ -172,13 +214,12 @@ export default function Checklist({ store, title, placeholder, todoLabel, doneLa
             ) : null}
           </div>
           {done.map((i) => (
-            <div key={i.id} className={`row ${reusable ? 'reusable' : 'done'}`} onClick={() => toggle(i)}>
-              {reusable ? <span className="readd" role="button" aria-label={`Remettre ${i.name} dans la liste`}>+</span> : <Check checked />}
+            <div key={i.id} className="row done" onClick={() => toggle(i)}>
+              <Check checked />
               <div className="grow name">
                 {i.name}
                 {i.quantity ? <span className="qty-label"> × {i.quantity}</span> : null}
               </div>
-              {reusable ? deleteButton(i) : null}
             </div>
           ))}
         </>

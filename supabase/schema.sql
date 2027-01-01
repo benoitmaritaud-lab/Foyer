@@ -29,6 +29,8 @@ create table if not exists public.shopping_items (
   created_at   timestamptz not null default now(),
   checked_at   timestamptz
 );
+-- Article rangé dans « Moins habituels »
+alter table public.shopping_items add column if not exists occasional boolean not null default false;
 
 create table if not exists public.tasks (
   id                 uuid primary key default gen_random_uuid(),
